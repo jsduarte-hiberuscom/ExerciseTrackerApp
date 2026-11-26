@@ -27,6 +27,17 @@ class ExerciseMappersTest {
     }
 
     @Test
+    fun `repeated ids are deduplicated keeping the first occurrence`() {
+        val list = listOf(
+            ExerciseDto(id = "1", name = "First"),
+            ExerciseDto(id = "2", name = "Other"),
+            ExerciseDto(id = "1", name = "Second"),
+        )
+
+        assertEquals(listOf("1" to "First", "2" to "Other"), list.toDomain().map { it.id to it.name })
+    }
+
+    @Test
     fun `detail maps all fields and normalizes blanks`() {
         val dto = ExerciseDetailDto(
             id = "7",

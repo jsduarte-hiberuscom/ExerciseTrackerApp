@@ -16,7 +16,8 @@ fun ExerciseDto.toDomain(): Exercise? {
     )
 }
 
-fun List<ExerciseDto>.toDomain(): List<Exercise> = mapNotNull { it.toDomain() }
+/** Drops invalid items and repeated ids (the API may repeat them; UI lists use the id as key). */
+fun List<ExerciseDto>.toDomain(): List<Exercise> = mapNotNull { it.toDomain() }.distinctBy { it.id }
 
 /** [requestedId] is the fallback when the response omits the id. */
 fun ExerciseDetailDto.toDomain(requestedId: String): ExerciseDetail = ExerciseDetail(

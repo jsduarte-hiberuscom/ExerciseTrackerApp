@@ -1,5 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Exercise Tracker</string>
-    <string name="placeholder_welcome">Busca ejercicios y consulta su detalle</string>
+
+    <string name="search_field_label">Buscar ejercicio</string>
+    <string name="search_field_placeholder">Escribe al menos 2 caracteres</string>
+    <string name="search_initial">Escribe el nombre de un ejercicio para empezar la búsqueda.</string>
+    <string name="search_loading">Buscando ejercicios</string>
+    <string name="search_empty">No se han encontrado ejercicios para esa búsqueda.</string>
+    <string name="search_clear">Borrar búsqueda</string>
+    <string name="search_retry">Reintentar</string>
+    <plurals name="search_results_count">
+        <item quantity="one">%1$d resultado</item>
+        <item quantity="other">%1$d resultados</item>
+    </plurals>
+    <string name="search_item_body_part">Zona: %1$s</string>
+    <string name="search_item_target">Músculo: %1$s</string>
+    <string name="search_item_equipment">Equipamiento: %1$s</string>
+    <string name="search_error_network">Sin conexión. Comprueba tu red e inténtalo de nuevo.</string>
+    <string name="search_error_timeout">La petición ha tardado demasiado. Inténtalo de nuevo.</string>
+    <string name="search_error_unauthorized">La clave de acceso a la API no es válida o falta.</string>
+    <string name="search_error_forbidden">Tu plan o cuenta no tiene acceso a este recurso.</string>
+    <string name="search_error_rate_limited">Has alcanzado el límite de peticiones de la API. Espera un momento antes de volver a buscar.</string>
+    <string name="search_error_server">El servidor tiene problemas. Inténtalo más tarde.</string>
+    <string name="search_error_unknown">Ha ocurrido un error inesperado.</string>
 </resources>
