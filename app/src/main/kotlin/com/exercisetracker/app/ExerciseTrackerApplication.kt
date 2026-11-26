@@ -1,0 +1,7 @@
+package com.exercisetracker.app
+
+import android.app.Application
+import dagger.hilt.android.HiltAndroidApp
+
+@HiltAndroidApp
+class ExerciseTrackerApplication : Application()
