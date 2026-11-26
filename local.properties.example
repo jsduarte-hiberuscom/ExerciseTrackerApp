@@ -1,0 +1,4 @@
+# Copia este archivo a local.properties (ignorado por git) y rellena los valores.
+# sdk.dir lo genera Android Studio automaticamente.
+# Clave de WorkoutX (https://workoutxapp.com). NUNCA la subas al repositorio.
+WORKOUTX_API_KEY=
