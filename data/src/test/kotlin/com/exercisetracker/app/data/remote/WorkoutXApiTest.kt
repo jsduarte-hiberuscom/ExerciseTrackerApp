@@ -89,6 +89,16 @@ class WorkoutXApiTest {
     }
 
     @Test
+    fun `detail id with special characters is percent encoded in a single path segment`() = runBlocking {
+        server.enqueue(json(200, """{"id":"x","name":"Row"}"""))
+
+        api().getExercise("a/b?c#d e")
+
+        val request = server.takeRequest()
+        assertEquals("/v1/exercises/exercise/a%2Fb%3Fc%23d%20e", request.path)
+    }
+
+    @Test
     fun `blank key sends no key header`() = runBlocking {
         server.enqueue(json(200, "[]"))
 

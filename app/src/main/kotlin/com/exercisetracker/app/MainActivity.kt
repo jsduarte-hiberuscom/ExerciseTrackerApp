@@ -6,7 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
-import com.exercisetracker.app.ui.search.SearchRoute
+import com.exercisetracker.app.ui.navigation.AppNavHost
 import com.exercisetracker.app.ui.theme.ExerciseTrackerTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -17,8 +17,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             ExerciseTrackerTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    // Stub: fragment C wires navigation to the detail screen.
-                    SearchRoute(onExerciseClick = {})
+                    AppNavHost()
                 }
             }
         }

@@ -2,6 +2,7 @@ package com.exercisetracker.app.data.repository
 
 import com.exercisetracker.app.data.cache.FakeClock
 import com.exercisetracker.app.data.cache.TimedCache
+import com.exercisetracker.app.data.remote.ExerciseDetailDto
 import com.exercisetracker.app.data.remote.ExerciseDto
 import com.exercisetracker.app.domain.model.ExerciseError
 import kotlinx.coroutines.test.runTest
@@ -112,6 +113,55 @@ class ExerciseRepositoryImplTest {
         repository.getById("9")
 
         assertEquals(2, api.detailCalls.size)
+    }
+
+    @Test
+    fun `detail ttl boundary keeps cache until expiry and refresh updates content`() = runTest {
+        api.detailResult = { ExerciseDetailDto(id = it, name = "Old") }
+        assertEquals("Old", repository.getById("7").getOrThrow().name)
+
+        clock.advanceBy(ttl - 1)
+        assertEquals("Old", repository.getById("7").getOrThrow().name)
+        assertEquals(1, api.detailCalls.size)
+
+        api.detailResult = { ExerciseDetailDto(id = it, name = "New") }
+        clock.advanceBy(1)
+        assertEquals("New", repository.getById("7").getOrThrow().name)
+        assertEquals("New", repository.getById("7").getOrThrow().name)
+        assertEquals(2, api.detailCalls.size)
+    }
+
+    @Test
+    fun `detail ids are cached independently and trimmed for the key`() = runTest {
+        repository.getById("1")
+        repository.getById(" 1 ")
+        repository.getById("2")
+
+        assertEquals(listOf("1", "2"), api.detailCalls)
+    }
+
+    @Test
+    fun `blank detail id fails with NotFound without network`() = runTest {
+        assertTrue(repository.getById("  ").exceptionOrNull() is ExerciseError.NotFound)
+        assertTrue(api.detailCalls.isEmpty())
+    }
+
+    @Test
+    fun `detail 429 is RateLimited, makes a single call and is not cached`() = runTest {
+        api.detailResult = { throw http(429) }
+        assertTrue(repository.getById("3").exceptionOrNull() is ExerciseError.RateLimited)
+        assertEquals(1, api.detailCalls.size)
+
+        api.detailResult = { ExerciseDetailDto(id = it, name = "Ok") }
+        assertEquals("Ok", repository.getById("3").getOrThrow().name)
+        assertEquals(2, api.detailCalls.size)
+    }
+
+    @Test
+    fun `detail 404 is a single call with no automatic retry`() = runTest {
+        api.detailResult = { throw http(404) }
+        repository.getById("9")
+        assertEquals(1, api.detailCalls.size)
     }
 
     @Test

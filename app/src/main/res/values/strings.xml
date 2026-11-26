@@ -23,4 +23,27 @@
     <string name="search_error_rate_limited">Has alcanzado el límite de peticiones de la API. Espera un momento antes de volver a buscar.</string>
     <string name="search_error_server">El servidor tiene problemas. Inténtalo más tarde.</string>
     <string name="search_error_unknown">Ha ocurrido un error inesperado.</string>
+
+    <string name="detail_title_fallback">Detalle del ejercicio</string>
+    <string name="detail_back">Volver</string>
+    <string name="detail_loading">Cargando detalle del ejercicio</string>
+    <string name="detail_retry">Reintentar</string>
+    <string name="detail_body_part">Zona: %1$s</string>
+    <string name="detail_target">Músculo principal: %1$s</string>
+    <string name="detail_equipment">Equipamiento: %1$s</string>
+    <string name="detail_secondary_muscles">Músculos secundarios: %1$s</string>
+    <string name="detail_difficulty">Dificultad: %1$s</string>
+    <string name="detail_mechanic">Mecánica: %1$s</string>
+    <string name="detail_force">Fuerza: %1$s</string>
+    <string name="detail_description_heading">Descripción</string>
+    <string name="detail_instructions_heading">Instrucciones</string>
+    <string name="detail_instruction_step">Paso %1$d: %2$s</string>
+    <string name="detail_error_network">Sin conexión. Comprueba tu red e inténtalo de nuevo.</string>
+    <string name="detail_error_timeout">La petición ha tardado demasiado. Inténtalo de nuevo.</string>
+    <string name="detail_error_unauthorized">La clave de acceso a la API no es válida o falta.</string>
+    <string name="detail_error_forbidden">Tu plan o cuenta no tiene acceso a este ejercicio.</string>
+    <string name="detail_error_rate_limited">Has alcanzado el límite de peticiones de la API. Espera un momento y vuelve a intentarlo.</string>
+    <string name="detail_error_not_found">Este ejercicio ya no existe.</string>
+    <string name="detail_error_server">El servidor tiene problemas. Inténtalo más tarde.</string>
+    <string name="detail_error_unknown">Ha ocurrido un error inesperado.</string>
 </resources>
