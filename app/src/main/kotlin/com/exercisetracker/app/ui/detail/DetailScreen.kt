@@ -29,10 +29,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -69,7 +71,17 @@ fun DetailScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.detail_title_fallback)) },
+                title = {
+                    val title = (state as? DetailUiState.Content)?.detail?.name
+                        ?: stringResource(R.string.detail_title_fallback)
+                    // The single screen heading: carries the full name even when truncated.
+                    Text(
+                        text = title,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
                         Icon(
@@ -96,13 +108,14 @@ private fun LoadingIndicator() {
     val description = stringResource(R.string.detail_loading)
     Column(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxSize()
             .padding(16.dp)
             .semantics(mergeDescendants = true) {
                 contentDescription = description
                 liveRegion = LiveRegionMode.Polite
             },
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
         CircularProgressIndicator()
     }
@@ -158,7 +171,9 @@ private fun DetailContent(detail: ExerciseDetail) {
         Text(
             text = detail.name,
             style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.semantics { heading() },
+            // Visual headline only: the name is already the top bar heading, so hide it
+            // from accessibility services to avoid a duplicated heading/announcement.
+            modifier = Modifier.clearAndSetSemantics { },
         )
         LabeledValue(R.string.detail_body_part, detail.bodyPart)
         LabeledValue(R.string.detail_target, detail.target)

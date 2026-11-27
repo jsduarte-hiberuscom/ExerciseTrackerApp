@@ -53,7 +53,7 @@ Sin clave, el build funciona pero las llamadas a la API devolverán 401 (la app 
 ### Cancelación y control de peticiones
 - `flatMapLatest` en los ViewModels: una nueva petición cancela la anterior, así que nunca se muestran resultados antiguos.
 - Debounce de 400 ms al escribir y mínimo de 2 caracteres para buscar.
-- Cooldown de 5 s para el botón Reintentar tras errores 429 o de servidor, para no gastar cuota.
+- Cooldown de 5 s para el botón Reintentar tras errores 429 o de servidor, y de 1,5 s tras el resto de errores reintentables (red, tiempo agotado, desconocido), para no gastar cuota. Reintentar se ignora mientras hay una carga en curso.
 - Un error 429 no se reintenta automáticamente.
 - Las excepciones de cancelación se relanzan siempre (concurrencia estructurada, sin `GlobalScope`).
 

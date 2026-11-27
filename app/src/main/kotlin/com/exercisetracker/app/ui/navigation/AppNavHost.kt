@@ -28,7 +28,9 @@ fun AppNavHost(modifier: Modifier = Modifier) {
         composable(ROUTE_SEARCH) {
             SearchRoute(
                 onExerciseClick = { id ->
-                    navController.navigate(detailRoute(id)) { launchSingleTop = true }
+                    if (id.isNotBlank()) {
+                        navController.navigate(detailRoute(id)) { launchSingleTop = true }
+                    }
                 },
             )
         }

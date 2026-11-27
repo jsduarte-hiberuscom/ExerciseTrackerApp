@@ -89,9 +89,10 @@ class DetailViewModelTest {
     fun `missing id yields NotFound without calling the repository`() = runTest {
         val vm = viewModel(null)
         vm.uiState.test {
-            assertEquals(DetailUiState.Loading, awaitItem())
-            advanceUntilIdle()
+            // Initial value is already NotFound: no Loading flicker.
             assertEquals(DetailUiState.Error(DetailErrorType.NotFound), awaitItem())
+            advanceUntilIdle()
+            expectNoEvents()
         }
         assertEquals(emptyList<String>(), repository.calls)
     }
@@ -99,10 +100,11 @@ class DetailViewModelTest {
     @Test
     fun `blank id yields NotFound without calling the repository`() = runTest {
         val vm = viewModel("   ")
+        assertEquals(DetailUiState.Error(DetailErrorType.NotFound), vm.uiState.value)
         vm.uiState.test {
-            assertEquals(DetailUiState.Loading, awaitItem())
-            advanceUntilIdle()
             assertEquals(DetailUiState.Error(DetailErrorType.NotFound), awaitItem())
+            advanceUntilIdle()
+            expectNoEvents()
         }
         assertEquals(emptyList<String>(), repository.calls)
     }
@@ -157,6 +159,7 @@ class DetailViewModelTest {
             assertEquals(DetailUiState.Loading, awaitItem())
             advanceUntilIdle()
             assertEquals(DetailUiState.Error(DetailErrorType.Network), awaitItem())
+            nowMillis += DetailViewModel.MIN_RETRY_COOLDOWN_MILLIS
             vm.onRetry()
             advanceUntilIdle()
             assertEquals(DetailUiState.Loading, awaitItem())
@@ -205,32 +208,28 @@ class DetailViewModelTest {
     }
 
     @Test
-    fun `retry during an in flight load discards the old result`() = runTest {
+    fun `retry while Loading is ignored`() = runTest {
         val first = CompletableDeferred<Result<ExerciseDetail>>()
-        val second = CompletableDeferred<Result<ExerciseDetail>>()
-        val pending = ArrayDeque(listOf(first, second))
-        repository.handler = { pending.removeFirst().await() }
+        repository.handler = { first.await() }
         val vm = viewModel()
         vm.uiState.test {
             assertEquals(DetailUiState.Loading, awaitItem())
             runCurrent()
             assertEquals(listOf("42"), repository.calls)
 
+            nowMillis += 60_000
             vm.onRetry()
             runCurrent()
-            // The first call was cancelled and a second one is in flight.
-            assertEquals(listOf("42", "42"), repository.calls)
-
-            // Completing the cancelled request must not surface anything.
-            first.complete(Result.success(detail(name = "OLD")))
-            runCurrent()
+            // No second request: the in-flight one is untouched.
+            assertEquals(listOf("42"), repository.calls)
             expectNoEvents()
 
-            second.complete(Result.success(detail(name = "NEW")))
+            first.complete(Result.success(detail(name = "FIRST")))
             runCurrent()
-            assertEquals(DetailUiState.Content(detail(name = "NEW")), awaitItem())
+            assertEquals(DetailUiState.Content(detail(name = "FIRST")), awaitItem())
             expectNoEvents()
         }
+        assertEquals(listOf("42"), repository.calls)
     }
 
     @Test
@@ -272,19 +271,41 @@ class DetailViewModelTest {
     }
 
     @Test
-    fun `network error does not impose a retry cooldown`() = runTest {
-        repository.handler = { Result.failure(ExerciseError.Network()) }
-        val vm = viewModel()
-        vm.uiState.test {
-            assertEquals(DetailUiState.Loading, awaitItem())
-            advanceUntilIdle()
-            assertEquals(DetailUiState.Error(DetailErrorType.Network), awaitItem())
-            vm.onRetry()
-            advanceUntilIdle()
-            assertEquals(DetailUiState.Loading, awaitItem())
-            assertEquals(DetailUiState.Error(DetailErrorType.Network), awaitItem())
+    fun `transient errors impose a short retry cooldown`() = runTest {
+        val cases = listOf(
+            ExerciseError.Network() to DetailErrorType.Network,
+            ExerciseError.Timeout() to DetailErrorType.Timeout,
+            ExerciseError.Unknown() to DetailErrorType.Unknown,
+        )
+        for ((error, type) in cases) {
+            repository.calls.clear()
+            nowMillis = 0L
+            repository.handler = { Result.failure(error) }
+            val vm = viewModel()
+            vm.uiState.test {
+                assertEquals(DetailUiState.Loading, awaitItem())
+                advanceUntilIdle()
+                assertEquals(DetailUiState.Error(type), awaitItem())
+
+                // Immediate retry is blocked.
+                vm.onRetry()
+                advanceUntilIdle()
+                expectNoEvents()
+                assertEquals(listOf("42"), repository.calls)
+
+                nowMillis += DetailViewModel.MIN_RETRY_COOLDOWN_MILLIS - 1
+                vm.onRetry()
+                advanceUntilIdle()
+                expectNoEvents()
+
+                nowMillis += 1
+                vm.onRetry()
+                advanceUntilIdle()
+                assertEquals(DetailUiState.Loading, awaitItem())
+                assertEquals(DetailUiState.Error(type), awaitItem())
+                assertEquals(listOf("42", "42"), repository.calls)
+            }
         }
-        assertEquals(listOf("42", "42"), repository.calls)
     }
 
     @Test
