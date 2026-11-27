@@ -31,7 +31,7 @@ class ExerciseRepositoryImpl(
         if (key.isEmpty()) return Result.success(emptyList())
         searchCache.get(key)?.let { return Result.success(it) }
         return try {
-            val items = api.searchByName(key).toDomain()
+            val items = api.searchByName(key).data.orEmpty().toDomain()
             searchCache.put(key, items)
             Result.success(items)
         } catch (e: CancellationException) {
@@ -44,6 +44,7 @@ class ExerciseRepositoryImpl(
                 Result.failure(e.toExerciseError())
             }
         } catch (e: Exception) {
+            debugLog("search('$key') failed", e)
             Result.failure(e.toExerciseError())
         }
     }
@@ -59,7 +60,14 @@ class ExerciseRepositoryImpl(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            debugLog("getById('$key') failed", e)
             Result.failure(e.toExerciseError())
         }
+    }
+
+    // TEMPORARY: remove once the unexpected-error cause is found.
+    // runCatching because android.util.Log is not mocked in JVM unit tests.
+    private fun debugLog(message: String, e: Throwable) {
+        runCatching { android.util.Log.e("ExerciseRepo", message, e) }
     }
 }

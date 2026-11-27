@@ -10,7 +10,7 @@ import retrofit2.http.Path
 interface WorkoutXApi {
 
     @GET("exercises/name/{name}")
-    suspend fun searchByName(@Path("name") name: String): List<ExerciseDto>
+    suspend fun searchByName(@Path("name") name: String): SearchResponseDto
 
     @GET("exercises/exercise/{id}")
     suspend fun getExercise(@Path("id") id: String): ExerciseDetailDto

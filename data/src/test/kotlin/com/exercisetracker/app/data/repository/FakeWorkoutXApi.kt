@@ -2,6 +2,7 @@ package com.exercisetracker.app.data.repository
 
 import com.exercisetracker.app.data.remote.ExerciseDetailDto
 import com.exercisetracker.app.data.remote.ExerciseDto
+import com.exercisetracker.app.data.remote.SearchResponseDto
 import com.exercisetracker.app.data.remote.WorkoutXApi
 
 class FakeWorkoutXApi : WorkoutXApi {
@@ -10,9 +11,10 @@ class FakeWorkoutXApi : WorkoutXApi {
     val searchCalls = mutableListOf<String>()
     val detailCalls = mutableListOf<String>()
 
-    override suspend fun searchByName(name: String): List<ExerciseDto> {
+    override suspend fun searchByName(name: String): SearchResponseDto {
         searchCalls += name
-        return searchResult()
+        val items = searchResult()
+        return SearchResponseDto(total = items.size, count = items.size, data = items)
     }
 
     override suspend fun getExercise(id: String): ExerciseDetailDto {

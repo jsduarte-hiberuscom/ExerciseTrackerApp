@@ -61,14 +61,16 @@ class WorkoutXApiTest {
             server.enqueue(
                 json(
                     200,
-                    """[{"id":"0001","name":"Bench Press","bodyPart":null,"unknown":{"a":1},"target":"pectorals"},
-                        {"id":12,"name":"Squat"}]""",
+                    """{"total":46,"count":2,"data":[
+                        {"id":"0001","name":"Bench Press","bodyPart":null,"unknown":{"a":1},"target":"pectorals"},
+                        {"id":12,"name":"Squat"}]}""",
                 ),
             )
 
             val result = api().searchByName("bench press")
 
-            assertEquals(listOf("0001", "12"), result.map { it.id })
+            assertEquals(46, result.total)
+            assertEquals(listOf("0001", "12"), result.data.orEmpty().map { it.id })
             val request = server.takeRequest()
             assertEquals("/v1/exercises/name/bench%20press", request.path)
             assertEquals(key, request.getHeader(API_KEY_HEADER))
@@ -100,7 +102,7 @@ class WorkoutXApiTest {
 
     @Test
     fun `blank key sends no key header`() = runBlocking {
-        server.enqueue(json(200, "[]"))
+        server.enqueue(json(200, """{"total":0,"count":0,"data":[]}"""))
 
         api(apiKey = "").searchByName("ab")
 
