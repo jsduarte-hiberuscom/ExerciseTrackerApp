@@ -208,18 +208,26 @@ private fun ExerciseItem(exercise: Exercise, onClick: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(text = exercise.name, style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = stringResource(R.string.search_item_body_part, exercise.bodyPart),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Text(
-                text = stringResource(R.string.search_item_target, exercise.target),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Text(
-                text = stringResource(R.string.search_item_equipment, exercise.equipment),
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            // The dataset leaves some fields empty (e.g. equipment): hide them instead of
+            // showing a label with no value.
+            if (exercise.bodyPart.isNotBlank()) {
+                Text(
+                    text = stringResource(R.string.search_item_body_part, exercise.bodyPart),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            if (exercise.target.isNotBlank()) {
+                Text(
+                    text = stringResource(R.string.search_item_target, exercise.target),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            if (exercise.equipment.isNotBlank()) {
+                Text(
+                    text = stringResource(R.string.search_item_equipment, exercise.equipment),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
         }
     }
 }

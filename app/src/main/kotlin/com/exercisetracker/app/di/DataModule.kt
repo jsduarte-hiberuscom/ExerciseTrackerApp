@@ -23,8 +23,6 @@ object DataModule {
     @Provides
     @Singleton
     fun provideExerciseRepository(clock: Clock): ExerciseRepository = createExerciseRepository(
-        baseUrl = BuildConfig.WORKOUTX_BASE_URL,
-        apiKey = BuildConfig.WORKOUTX_API_KEY,
         enableLogging = BuildConfig.DEBUG,
         clock = clock,
     )
